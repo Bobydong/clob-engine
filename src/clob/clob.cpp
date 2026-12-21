@@ -1,6 +1,28 @@
 #include "clob.hpp"
-
 #include <iterator>
+
+const clob::Order* clob::order_book::best_order(Side side) const {
+    if (side == Side::BUY) {
+        return bids.empty() ? nullptr : &bids.begin()->second.orders.front();
+    }
+    return asks.empty() ? nullptr : &asks.begin()->second.orders.front();
+}
+
+void clob::order_book::consume_order(OrderId id, Quantity quantity) {
+    auto order = order_map.find(id)->second;
+    if (quantity == order->size) {
+        cancel_order(id);
+        return;
+    }
+
+    order->size -= quantity;
+    if (order->side == Side::BUY) {
+        bids.find(order->price)->second.total_quantity -= quantity;
+    } 
+    else {
+        asks.find(order->price)->second.total_quantity -= quantity;
+    }
+}
 
 std::optional<clob::Price> clob::order_book::best_ask() const {
     if (asks.empty()) {

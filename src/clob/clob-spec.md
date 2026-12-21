@@ -5,7 +5,7 @@ The CLOB should be a pure, passive data structure that only exposes functions th
 
 The order book class should be a template that can be used to create many order book objects, each for a specific ticker.  
 
-To reduce unnecessary computatation, we trust that any order added is a valid order.
+To reduce keep the implementation logic clean, we trust that any order added is a valid order. It's unrealistic, but will suffice for a preliminary implementation.
 
 ## Features
 - Store orders based on price-time-priority 

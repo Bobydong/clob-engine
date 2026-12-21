@@ -1,5 +1,5 @@
 #pragma once
-#include <cstdint>
+#include "types.hpp"
 #include <functional>
 #include <list>
 #include <map>
@@ -7,28 +7,7 @@
 #include <unordered_map>
 
 
-
 namespace clob{
-
-using Price = std::int64_t; 
-using OrderId = std::uint64_t;
-using Quantity = std::int64_t;
-
-enum class Side {BUY, SELL};
-
-struct Order{
-    Price price;
-    OrderId id;
-    Quantity size;
-    Side side;
-};
-
-struct PriceLevel {
-    std::list<Order> orders;
-    Quantity total_quantity = 0;
-};
-using OrderLocation = std::list<Order>::iterator;
-
 
 class order_book {
 private:
@@ -45,6 +24,11 @@ public:
 
     std::optional<Price> best_bid() const;
     std::optional<Price> best_ask() const;
+    // Oldest order at the best price on this side, or nullptr if empty.
+    const Order* best_order(Side side) const;
+
+    // Requires an existing ID and a positive quantity no greater than its size.
+    void consume_order(OrderId id, Quantity quantity);
 
     bool cancel_order(OrderId id);
     // Requires a valid side, positive size, unused ID, and a total that fits Quantity.
