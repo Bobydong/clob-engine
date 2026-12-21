@@ -1,0 +1,68 @@
+#include "clob.hpp"
+
+#include <iterator>
+
+std::optional<clob::Price> clob::order_book::best_ask() const {
+    if (asks.empty()) {
+        return std::nullopt;
+    }
+    return asks.begin()->first;
+}
+
+std::optional<clob::Price> clob::order_book::best_bid() const {
+    if (bids.empty()) {
+        return std::nullopt;
+    }
+    return bids.begin()->first;
+}
+
+clob::Quantity clob::order_book::level_depth(Side side, Price price) const {
+    Quantity depth = 0;
+    if (side == Side::BUY){
+        auto level = bids.find(price);
+        if (level != bids.end()){
+            depth = level->second.total_quantity;
+        }
+    }
+    if (side == Side::SELL){
+        auto level = asks.find(price);
+        if (level != asks.end()){
+            depth = level->second.total_quantity;
+        }
+    }
+    return depth;
+}
+
+bool clob::order_book::cancel_order(OrderId id) {
+    auto entry = order_map.find(id);
+    if (entry == order_map.end()) {
+        return false;
+    }
+
+    OrderLocation loc = entry->second;
+
+    if (loc->side == Side::BUY) {
+        auto level = bids.find(loc->price);
+        level->second.total_quantity -= loc->size;
+        level->second.orders.erase(loc);
+        if (level->second.orders.empty()) {
+            bids.erase(level);
+        }
+    } else {
+        auto level = asks.find(loc->price);
+        level->second.total_quantity -= loc->size;
+        level->second.orders.erase(loc);
+        if (level->second.orders.empty()) {
+            asks.erase(level);
+        }
+    }
+    order_map.erase(entry);
+    return true;
+}
+
+void clob::order_book::add_order(Order order) {
+    PriceLevel& level = order.side == Side::BUY ? bids[order.price] : asks[order.price];
+    level.orders.push_back(order);
+    level.total_quantity += order.size;
+    order_map.emplace(order.id, std::prev(level.orders.end()));
+}
