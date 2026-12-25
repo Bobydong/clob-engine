@@ -1,0 +1,273 @@
+2026-12-24T17:15:18-05:00
+Running C:\Users\bryan\projects\clob-engine\build-release\order_book_benchmark.exe
+Run on (8 X 2611 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x4)
+  L1 Instruction 32 KiB (x4)
+  L2 Unified 1280 KiB (x4)
+  L3 Unified 8192 KiB (x1)
+timing: Time/CPU are per batch; time/op and items_per_second are per API call
+workload: fixed seed 42; fresh book per batch; setup/destruction excluded
+--------------------------------------------------------------------------------------------------------------
+Benchmark                                                    Time             CPU   Iterations UserCounters...
+--------------------------------------------------------------------------------------------------------------
+add / growing book/100000/16/real_time                19157878 ns     19531250 ns           36 items_per_second=5.21978M/s time/op=191.579ns
+add / growing book/100000/16/real_time                20660372 ns     18663194 ns           36 items_per_second=4.84018M/s time/op=206.604ns
+add / growing book/100000/16/real_time                18703581 ns     16927083 ns           36 items_per_second=5.34657M/s time/op=187.036ns
+add / growing book/100000/16/real_time                18033333 ns     18229167 ns           36 items_per_second=5.54529M/s time/op=180.333ns
+add / growing book/100000/16/real_time                20631611 ns     21267361 ns           36 items_per_second=4.84693M/s time/op=206.316ns
+add / growing book/100000/16/real_time                21254850 ns     20399306 ns           36 items_per_second=4.70481M/s time/op=212.548ns
+add / growing book/100000/16/real_time                21431811 ns     22135417 ns           36 items_per_second=4.66596M/s time/op=214.318ns
+add / growing book/100000/16/real_time                17691242 ns     18229167 ns           36 items_per_second=5.65251M/s time/op=176.912ns
+add / growing book/100000/16/real_time                21194481 ns     19097222 ns           36 items_per_second=4.71821M/s time/op=211.945ns
+add / growing book/100000/16/real_time_mean           19862129 ns     19386574 ns            9 items_per_second=5.06003M/s time/op=198.621ns
+add / growing book/100000/16/real_time_median         20631611 ns     19097222 ns            9 items_per_second=4.84693M/s time/op=206.316ns
+add / growing book/100000/16/real_time_stddev          1470692 ns      1638419 ns            9 items_per_second=385.064k/s time/op=14.7069ns
+add / growing book/100000/16/real_time_cv                 7.40 %          8.45 %             9 items_per_second=7.61% time/op=7.40%
+add / growing book/100000/1024/real_time              28855386 ns     28017241 ns           29 items_per_second=3.46556M/s time/op=288.554ns
+add / growing book/100000/1024/real_time              32980393 ns     32327586 ns           29 items_per_second=3.0321M/s time/op=329.804ns
+add / growing book/100000/1024/real_time              24667928 ns     23168103 ns           29 items_per_second=4.05385M/s time/op=246.679ns
+add / growing book/100000/1024/real_time              23195610 ns     22090517 ns           29 items_per_second=4.31116M/s time/op=231.956ns
+add / growing book/100000/1024/real_time              36196669 ns     37715517 ns           29 items_per_second=2.76269M/s time/op=361.967ns
+add / growing book/100000/1024/real_time              26563907 ns     25323276 ns           29 items_per_second=3.76451M/s time/op=265.639ns
+add / growing book/100000/1024/real_time              31059452 ns     28017241 ns           29 items_per_second=3.21963M/s time/op=310.595ns
+add / growing book/100000/1024/real_time              21695638 ns     19396552 ns           29 items_per_second=4.60922M/s time/op=216.956ns
+add / growing book/100000/1024/real_time              29989831 ns     26400862 ns           29 items_per_second=3.33446M/s time/op=299.898ns
+add / growing book/100000/1024/real_time_mean         28356090 ns     26939655 ns            9 items_per_second=3.61702M/s time/op=283.561ns
+add / growing book/100000/1024/real_time_median       28855386 ns     26400862 ns            9 items_per_second=3.46556M/s time/op=288.554ns
+add / growing book/100000/1024/real_time_stddev        4755156 ns      5534116 ns            9 items_per_second=613.553k/s time/op=47.5516ns
+add / growing book/100000/1024/real_time_cv              16.77 %         20.54 %             9 items_per_second=16.96% time/op=16.77%
+add / new price levels/100000/16/real_time            43490591 ns     40482955 ns           22 items_per_second=2.29935M/s time/op=434.906ns
+add / new price levels/100000/16/real_time            35596432 ns     33380682 ns           22 items_per_second=2.80927M/s time/op=355.964ns
+add / new price levels/100000/16/real_time            33946464 ns     34090909 ns           22 items_per_second=2.94581M/s time/op=339.465ns
+add / new price levels/100000/16/real_time            34157245 ns     32670455 ns           22 items_per_second=2.92764M/s time/op=341.572ns
+add / new price levels/100000/16/real_time            30784650 ns     28409091 ns           22 items_per_second=3.24837M/s time/op=307.846ns
+add / new price levels/100000/16/real_time            26578368 ns     25568182 ns           22 items_per_second=3.76246M/s time/op=265.784ns
+add / new price levels/100000/16/real_time            27245014 ns     27698864 ns           22 items_per_second=3.6704M/s time/op=272.45ns
+add / new price levels/100000/16/real_time            30320005 ns     28409091 ns           22 items_per_second=3.29815M/s time/op=303.2ns
+add / new price levels/100000/16/real_time            34864036 ns     36931818 ns           22 items_per_second=2.86829M/s time/op=348.64ns
+add / new price levels/100000/16/real_time_mean       32998089 ns     31960227 ns            9 items_per_second=3.09219M/s time/op=329.981ns
+add / new price levels/100000/16/real_time_median     33946464 ns     32670455 ns            9 items_per_second=2.94581M/s time/op=339.465ns
+add / new price levels/100000/16/real_time_stddev      5110662 ns      4856106 ns            9 items_per_second=455.202k/s time/op=51.1066ns
+add / new price levels/100000/16/real_time_cv            15.49 %         15.19 %             9 items_per_second=14.72% time/op=15.49%
+add / new price levels/100000/1024/real_time          33998747 ns     34539474 ns           19 items_per_second=2.94128M/s time/op=339.987ns
+add / new price levels/100000/1024/real_time          29890595 ns     29605263 ns           19 items_per_second=3.34553M/s time/op=298.906ns
+add / new price levels/100000/1024/real_time          31808300 ns     28782895 ns           19 items_per_second=3.14383M/s time/op=318.083ns
+add / new price levels/100000/1024/real_time          40109100 ns     33717105 ns           19 items_per_second=2.4932M/s time/op=401.091ns
+add / new price levels/100000/1024/real_time          32604058 ns     29605263 ns           19 items_per_second=3.0671M/s time/op=326.041ns
+add / new price levels/100000/1024/real_time          23759437 ns     25493421 ns           19 items_per_second=4.20885M/s time/op=237.594ns
+add / new price levels/100000/1024/real_time          25504079 ns     26315789 ns           19 items_per_second=3.92094M/s time/op=255.041ns
+add / new price levels/100000/1024/real_time          31221653 ns     27960526 ns           19 items_per_second=3.20291M/s time/op=312.217ns
+add / new price levels/100000/1024/real_time          29590547 ns     30427632 ns           19 items_per_second=3.37946M/s time/op=295.905ns
+add / new price levels/100000/1024/real_time_mean     30942946 ns     29605263 ns            9 items_per_second=3.30035M/s time/op=309.429ns
+add / new price levels/100000/1024/real_time_median   31221653 ns     29605263 ns            9 items_per_second=3.20291M/s time/op=312.217ns
+add / new price levels/100000/1024/real_time_stddev    4757397 ns      3021575 ns            9 items_per_second=510.836k/s time/op=47.574ns
+add / new price levels/100000/1024/real_time_cv          15.37 %         10.21 %             9 items_per_second=15.48% time/op=15.37%
+cancel / shuffled IDs/100000/16/real_time            144821750 ns    105468750 ns            8 items_per_second=690.504k/s time/op=1.44822us
+cancel / shuffled IDs/100000/16/real_time            135749613 ns    121093750 ns            8 items_per_second=736.65k/s time/op=1.3575us
+cancel / shuffled IDs/100000/16/real_time            150787500 ns    138671875 ns            8 items_per_second=663.185k/s time/op=1.50787us
+cancel / shuffled IDs/100000/16/real_time            137267338 ns    123046875 ns            8 items_per_second=728.505k/s time/op=1.37267us
+cancel / shuffled IDs/100000/16/real_time            132891950 ns    113281250 ns            8 items_per_second=752.491k/s time/op=1.32892us
+cancel / shuffled IDs/100000/16/real_time            119286450 ns    121093750 ns            8 items_per_second=838.318k/s time/op=1.19286us
+cancel / shuffled IDs/100000/16/real_time            128547038 ns    111328125 ns            8 items_per_second=777.925k/s time/op=1.28547us
+cancel / shuffled IDs/100000/16/real_time            101339250 ns     99609375 ns            8 items_per_second=986.784k/s time/op=1.01339us
+cancel / shuffled IDs/100000/16/real_time             95610025 ns     99609375 ns            8 items_per_second=1.04592M/s time/op=956.1ns
+cancel / shuffled IDs/100000/16/real_time_mean       127366768 ns    114800347 ns            9 items_per_second=802.253k/s time/op=1.27367us
+cancel / shuffled IDs/100000/16/real_time_median     132891950 ns    113281250 ns            9 items_per_second=752.491k/s time/op=1.32892us
+cancel / shuffled IDs/100000/16/real_time_stddev      18723765 ns     12649322 ns            9 items_per_second=131.986k/s time/op=187.238ns
+cancel / shuffled IDs/100000/16/real_time_cv             14.70 %         11.02 %             9 items_per_second=16.45% time/op=14.70%
+cancel / shuffled IDs/100000/1024/real_time          127269900 ns    128125000 ns            5 items_per_second=785.732k/s time/op=1.2727us
+cancel / shuffled IDs/100000/1024/real_time          123891580 ns    128125000 ns            5 items_per_second=807.157k/s time/op=1.23892us
+cancel / shuffled IDs/100000/1024/real_time          124962060 ns    125000000 ns            5 items_per_second=800.243k/s time/op=1.24962us
+cancel / shuffled IDs/100000/1024/real_time          124771340 ns    118750000 ns            5 items_per_second=801.466k/s time/op=1.24771us
+cancel / shuffled IDs/100000/1024/real_time          122693140 ns    125000000 ns            5 items_per_second=815.041k/s time/op=1.22693us
+cancel / shuffled IDs/100000/1024/real_time          122736920 ns    118750000 ns            5 items_per_second=814.751k/s time/op=1.22737us
+cancel / shuffled IDs/100000/1024/real_time          138235380 ns    131250000 ns            5 items_per_second=723.404k/s time/op=1.38235us
+cancel / shuffled IDs/100000/1024/real_time          141872920 ns    137500000 ns            5 items_per_second=704.856k/s time/op=1.41873us
+cancel / shuffled IDs/100000/1024/real_time          147209360 ns    146875000 ns            5 items_per_second=679.305k/s time/op=1.47209us
+cancel / shuffled IDs/100000/1024/real_time_mean     130404733 ns    128819444 ns            9 items_per_second=770.217k/s time/op=1.30405us
+cancel / shuffled IDs/100000/1024/real_time_median   124962060 ns    128125000 ns            9 items_per_second=800.243k/s time/op=1.24962us
+cancel / shuffled IDs/100000/1024/real_time_stddev     9401489 ns      8945606 ns            9 items_per_second=52.6835k/s time/op=94.0149ns
+cancel / shuffled IDs/100000/1024/real_time_cv            7.21 %          6.94 %             9 items_per_second=6.84% time/op=7.21%
+consume / partial/100000/16/real_time                 31186995 ns     30427632 ns           19 items_per_second=3.20646M/s time/op=311.87ns
+consume / partial/100000/16/real_time                 31883153 ns     30427632 ns           19 items_per_second=3.13645M/s time/op=318.832ns
+consume / partial/100000/16/real_time                 31112511 ns     28782895 ns           19 items_per_second=3.21414M/s time/op=311.125ns
+consume / partial/100000/16/real_time                 32732384 ns     32894737 ns           19 items_per_second=3.05508M/s time/op=327.324ns
+consume / partial/100000/16/real_time                 31329568 ns     27138158 ns           19 items_per_second=3.19187M/s time/op=313.296ns
+consume / partial/100000/16/real_time                 35851237 ns     34539474 ns           19 items_per_second=2.7893M/s time/op=358.512ns
+consume / partial/100000/16/real_time                 17286347 ns     17269737 ns           19 items_per_second=5.78491M/s time/op=172.863ns
+consume / partial/100000/16/real_time                 26438463 ns     22203947 ns           19 items_per_second=3.78237M/s time/op=264.385ns
+consume / partial/100000/16/real_time                 40633042 ns     37828947 ns           19 items_per_second=2.46105M/s time/op=406.33ns
+consume / partial/100000/16/real_time_mean            30939300 ns     29057018 ns            9 items_per_second=3.40241M/s time/op=309.393ns
+consume / partial/100000/16/real_time_median          31329568 ns     30427632 ns            9 items_per_second=3.19187M/s time/op=313.296ns
+consume / partial/100000/16/real_time_stddev           6413911 ns      6276455 ns            9 items_per_second=961.267k/s time/op=64.1391ns
+consume / partial/100000/16/real_time_cv                 20.73 %         21.60 %             9 items_per_second=28.25% time/op=20.73%
+consume / partial/100000/1024/real_time               68540340 ns     57812500 ns           10 items_per_second=1.45899M/s time/op=685.403ns
+consume / partial/100000/1024/real_time               63539350 ns     65625000 ns           10 items_per_second=1.57383M/s time/op=635.394ns
+consume / partial/100000/1024/real_time               61497310 ns     60937500 ns           10 items_per_second=1.62609M/s time/op=614.973ns
+consume / partial/100000/1024/real_time               64632820 ns     60937500 ns           10 items_per_second=1.5472M/s time/op=646.328ns
+consume / partial/100000/1024/real_time               69605020 ns     54687500 ns           10 items_per_second=1.43668M/s time/op=696.05ns
+consume / partial/100000/1024/real_time               71556570 ns     68750000 ns           10 items_per_second=1.3975M/s time/op=715.566ns
+consume / partial/100000/1024/real_time               69979130 ns     65625000 ns           10 items_per_second=1.429M/s time/op=699.791ns
+consume / partial/100000/1024/real_time               62532490 ns     56250000 ns           10 items_per_second=1.59917M/s time/op=625.325ns
+consume / partial/100000/1024/real_time               59246290 ns     59375000 ns           10 items_per_second=1.68787M/s time/op=592.463ns
+consume / partial/100000/1024/real_time_mean          65681036 ns     61111111 ns            9 items_per_second=1.52848M/s time/op=656.81ns
+consume / partial/100000/1024/real_time_median        64632820 ns     60937500 ns            9 items_per_second=1.5472M/s time/op=646.328ns
+consume / partial/100000/1024/real_time_stddev         4345648 ns      4716346 ns            9 items_per_second=101.64k/s time/op=43.4565ns
+consume / partial/100000/1024/real_time_cv                6.62 %          7.72 %             9 items_per_second=6.65% time/op=6.62%
+consume / full/100000/16/real_time                   102515600 ns     91796875 ns            8 items_per_second=975.461k/s time/op=1.02516us
+consume / full/100000/16/real_time                    96131462 ns     89843750 ns            8 items_per_second=1.04024M/s time/op=961.315ns
+consume / full/100000/16/real_time                    94536450 ns     93750000 ns            8 items_per_second=1.05779M/s time/op=945.364ns
+consume / full/100000/16/real_time                    93303750 ns     83984375 ns            8 items_per_second=1.07177M/s time/op=933.038ns
+consume / full/100000/16/real_time                   102270425 ns     95703125 ns            8 items_per_second=977.8k/s time/op=1.0227us
+consume / full/100000/16/real_time                    98256525 ns     99609375 ns            8 items_per_second=1.01774M/s time/op=982.565ns
+consume / full/100000/16/real_time                    99272600 ns     99609375 ns            8 items_per_second=1.00733M/s time/op=992.726ns
+consume / full/100000/16/real_time                    94946987 ns     93750000 ns            8 items_per_second=1.05322M/s time/op=949.47ns
+consume / full/100000/16/real_time                   115644788 ns    103515625 ns            8 items_per_second=864.717k/s time/op=1.15645us
+consume / full/100000/16/real_time_mean               99653176 ns     94618056 ns            9 items_per_second=1.00734M/s time/op=996.532ns
+consume / full/100000/16/real_time_median             98256525 ns     93750000 ns            9 items_per_second=1.01774M/s time/op=982.565ns
+consume / full/100000/16/real_time_stddev              6836642 ns      5868410 ns            9 items_per_second=63.465k/s time/op=68.3664ns
+consume / full/100000/16/real_time_cv                     6.86 %          6.20 %             9 items_per_second=6.30% time/op=6.86%
+consume / full/100000/1024/real_time                 126650320 ns    128125000 ns            5 items_per_second=789.576k/s time/op=1.2665us
+consume / full/100000/1024/real_time                 122308840 ns    121875000 ns            5 items_per_second=817.602k/s time/op=1.22309us
+consume / full/100000/1024/real_time                 119032360 ns    112500000 ns            5 items_per_second=840.108k/s time/op=1.19032us
+consume / full/100000/1024/real_time                 125093700 ns    125000000 ns            5 items_per_second=799.401k/s time/op=1.25094us
+consume / full/100000/1024/real_time                 121584040 ns    125000000 ns            5 items_per_second=822.476k/s time/op=1.21584us
+consume / full/100000/1024/real_time                 119117480 ns    118750000 ns            5 items_per_second=839.507k/s time/op=1.19117us
+consume / full/100000/1024/real_time                 128416960 ns    128125000 ns            5 items_per_second=778.713k/s time/op=1.28417us
+consume / full/100000/1024/real_time                 121908640 ns    109375000 ns            5 items_per_second=820.286k/s time/op=1.21909us
+consume / full/100000/1024/real_time                 124744540 ns    112500000 ns            5 items_per_second=801.638k/s time/op=1.24745us
+consume / full/100000/1024/real_time_mean            123206320 ns    120138889 ns            9 items_per_second=812.145k/s time/op=1.23206us
+consume / full/100000/1024/real_time_median          122308840 ns    121875000 ns            9 items_per_second=817.602k/s time/op=1.22309us
+consume / full/100000/1024/real_time_stddev            3244265 ns      7179192 ns            9 items_per_second=21.311k/s time/op=32.4426ns
+consume / full/100000/1024/real_time_cv                   2.63 %          5.98 %             9 items_per_second=2.62% time/op=2.63%
+best price/100000/16/real_time                         3757807 ns      4045051 ns          197 items_per_second=26.6113M/s time/op=37.5781ns
+best price/100000/16/real_time                         4128178 ns      4441624 ns          197 items_per_second=24.2238M/s time/op=41.2818ns
+best price/100000/16/real_time                         3581952 ns      3172589 ns          197 items_per_second=27.9177M/s time/op=35.8195ns
+best price/100000/16/real_time                         3581821 ns      3648477 ns          197 items_per_second=27.9188M/s time/op=35.8182ns
+best price/100000/16/real_time                         3456595 ns      3807107 ns          197 items_per_second=28.9302M/s time/op=34.5659ns
+best price/100000/16/real_time                         2127713 ns      1982868 ns          197 items_per_second=46.9988M/s time/op=21.2771ns
+best price/100000/16/real_time                         1692226 ns      1189721 ns          197 items_per_second=59.0937M/s time/op=16.9223ns
+best price/100000/16/real_time                         2063347 ns      1744924 ns          197 items_per_second=48.465M/s time/op=20.6335ns
+best price/100000/16/real_time                         2745158 ns      2696701 ns          197 items_per_second=36.4278M/s time/op=27.4516ns
+best price/100000/16/real_time_mean                    3014978 ns      2969896 ns            9 items_per_second=36.2874M/s time/op=30.1498ns
+best price/100000/16/real_time_median                  3456595 ns      3172589 ns            9 items_per_second=28.9302M/s time/op=34.5659ns
+best price/100000/16/real_time_stddev                   876365 ns      1131529 ns            9 items_per_second=12.3316M/s time/op=8.76365ns
+best price/100000/16/real_time_cv                        29.07 %         38.10 %             9 items_per_second=33.98% time/op=29.07%
+best price/100000/1024/real_time                       1662573 ns      1840539 ns          399 items_per_second=60.1477M/s time/op=16.6257ns
+best price/100000/1024/real_time                       1653673 ns      1762218 ns          399 items_per_second=60.4714M/s time/op=16.5367ns
+best price/100000/1024/real_time                       1764941 ns      1683897 ns          399 items_per_second=56.6591M/s time/op=17.6494ns
+best price/100000/1024/real_time                       2573304 ns      2584586 ns          399 items_per_second=38.8606M/s time/op=25.733ns
+best price/100000/1024/real_time                       3794222 ns      3054511 ns          399 items_per_second=26.3559M/s time/op=37.9422ns
+best price/100000/1024/real_time                       3579737 ns      3171992 ns          399 items_per_second=27.935M/s time/op=35.7974ns
+best price/100000/1024/real_time                       3775761 ns      3485276 ns          399 items_per_second=26.4847M/s time/op=37.7576ns
+best price/100000/1024/real_time                       3923888 ns      3641917 ns          399 items_per_second=25.4849M/s time/op=39.2389ns
+best price/100000/1024/real_time                       3018543 ns      3211153 ns          399 items_per_second=33.1286M/s time/op=30.1854ns
+best price/100000/1024/real_time_mean                  2860738 ns      2715121 ns            9 items_per_second=39.5031M/s time/op=28.6074ns
+best price/100000/1024/real_time_median                3018543 ns      3054511 ns            9 items_per_second=33.1286M/s time/op=30.1854ns
+best price/100000/1024/real_time_stddev                 971905 ns       772612 ns            9 items_per_second=15.3048M/s time/op=9.71905ns
+best price/100000/1024/real_time_cv                      33.97 %         28.46 %             9 items_per_second=38.74% time/op=33.97%
+best order/100000/16/real_time                         2874034 ns      2311862 ns          392 items_per_second=34.7943M/s time/op=28.7403ns
+best order/100000/16/real_time                         2679105 ns      2391582 ns          392 items_per_second=37.3259M/s time/op=26.7911ns
+best order/100000/16/real_time                         1893197 ns      1913265 ns          392 items_per_second=52.8207M/s time/op=18.932ns
+best order/100000/16/real_time                         1697192 ns      1674107 ns          392 items_per_second=58.9208M/s time/op=16.9719ns
+best order/100000/16/real_time                         1852419 ns      2311862 ns          392 items_per_second=53.9835M/s time/op=18.5242ns
+best order/100000/16/real_time                         1959553 ns      1793686 ns          392 items_per_second=51.0321M/s time/op=19.5955ns
+best order/100000/16/real_time                         1988992 ns      1514668 ns          392 items_per_second=50.2767M/s time/op=19.8899ns
+best order/100000/16/real_time                         1869634 ns      2112564 ns          392 items_per_second=53.4864M/s time/op=18.6963ns
+best order/100000/16/real_time                         1903307 ns      1833546 ns          392 items_per_second=52.5401M/s time/op=19.0331ns
+best order/100000/16/real_time_mean                    2079715 ns      1984127 ns            9 items_per_second=49.4645M/s time/op=20.7971ns
+best order/100000/16/real_time_median                  1903307 ns      1913265 ns            9 items_per_second=52.5401M/s time/op=19.0331ns
+best order/100000/16/real_time_stddev                   406342 ns       311810 ns            9 items_per_second=8.00328M/s time/op=4.06342ns
+best order/100000/16/real_time_cv                        19.54 %         15.72 %             9 items_per_second=16.18% time/op=19.54%
+best order/100000/1024/real_time                       2312781 ns      1711728 ns          356 items_per_second=43.238M/s time/op=23.1278ns
+best order/100000/1024/real_time                       3895626 ns      3423455 ns          356 items_per_second=25.6698M/s time/op=38.9563ns
+best order/100000/1024/real_time                       3502400 ns      3467346 ns          356 items_per_second=28.5519M/s time/op=35.024ns
+best order/100000/1024/real_time                       3543131 ns      3467346 ns          356 items_per_second=28.2236M/s time/op=35.4313ns
+best order/100000/1024/real_time                       3507213 ns      3467346 ns          356 items_per_second=28.5127M/s time/op=35.0721ns
+best order/100000/1024/real_time                       3482232 ns      3467346 ns          356 items_per_second=28.7172M/s time/op=34.8223ns
+best order/100000/1024/real_time                       3380712 ns      3204003 ns          356 items_per_second=29.5796M/s time/op=33.8071ns
+best order/100000/1024/real_time                       1627193 ns      1711728 ns          356 items_per_second=61.4555M/s time/op=16.2719ns
+best order/100000/1024/real_time                       1709451 ns      1141152 ns          356 items_per_second=58.4983M/s time/op=17.0945ns
+best order/100000/1024/real_time_mean                  2995638 ns      2784605 ns            9 items_per_second=36.9385M/s time/op=29.9564ns
+best order/100000/1024/real_time_median                3482232 ns      3423455 ns            9 items_per_second=28.7172M/s time/op=34.8223ns
+best order/100000/1024/real_time_stddev                 866495 ns       965119 ns            9 items_per_second=14.0161M/s time/op=8.66495ns
+best order/100000/1024/real_time_cv                      28.93 %         34.66 %             9 items_per_second=37.94% time/op=28.93%
+depth / hit/100000/16/real_time                        5267312 ns      4994877 ns          122 items_per_second=18.985M/s time/op=52.6731ns
+depth / hit/100000/16/real_time                        5873539 ns      6531762 ns          122 items_per_second=17.0255M/s time/op=58.7354ns
+depth / hit/100000/16/real_time                        6021102 ns      7172131 ns          122 items_per_second=16.6083M/s time/op=60.211ns
+depth / hit/100000/16/real_time                        7039025 ns      7172131 ns          122 items_per_second=14.2065M/s time/op=70.3902ns
+depth / hit/100000/16/real_time                        6246732 ns      6147541 ns          122 items_per_second=16.0084M/s time/op=62.4673ns
+depth / hit/100000/16/real_time                        5708522 ns      5635246 ns          122 items_per_second=17.5177M/s time/op=57.0852ns
+depth / hit/100000/16/real_time                        5420977 ns      6147541 ns          122 items_per_second=18.4469M/s time/op=54.2098ns
+depth / hit/100000/16/real_time                        5432081 ns      4610656 ns          122 items_per_second=18.4092M/s time/op=54.3208ns
+depth / hit/100000/16/real_time                        5602457 ns      4226434 ns          122 items_per_second=17.8493M/s time/op=56.0246ns
+depth / hit/100000/16/real_time_mean                   5845750 ns      5848702 ns            9 items_per_second=17.2285M/s time/op=58.4575ns
+depth / hit/100000/16/real_time_median                 5708522 ns      6147541 ns            9 items_per_second=17.5177M/s time/op=57.0852ns
+depth / hit/100000/16/real_time_stddev                  545479 ns      1065786 ns            9 items_per_second=1.47816M/s time/op=5.45479ns
+depth / hit/100000/16/real_time_cv                        9.33 %         18.22 %             9 items_per_second=8.58% time/op=9.33%
+depth / hit/100000/1024/real_time                     13220344 ns     13860887 ns           62 items_per_second=7.5641M/s time/op=132.203ns
+depth / hit/100000/1024/real_time                     11220655 ns     13104839 ns           62 items_per_second=8.91214M/s time/op=112.207ns
+depth / hit/100000/1024/real_time                     13004968 ns     12096774 ns           62 items_per_second=7.68937M/s time/op=130.05ns
+depth / hit/100000/1024/real_time                     11288513 ns     12852823 ns           62 items_per_second=8.85856M/s time/op=112.885ns
+depth / hit/100000/1024/real_time                     11466135 ns     10584677 ns           62 items_per_second=8.72133M/s time/op=114.661ns
+depth / hit/100000/1024/real_time                     13444945 ns     12348790 ns           62 items_per_second=7.43774M/s time/op=134.449ns
+depth / hit/100000/1024/real_time                     11835687 ns     12852823 ns           62 items_per_second=8.44902M/s time/op=118.357ns
+depth / hit/100000/1024/real_time                     14178953 ns     15120968 ns           62 items_per_second=7.05271M/s time/op=141.79ns
+depth / hit/100000/1024/real_time                     11322902 ns     10080645 ns           62 items_per_second=8.83166M/s time/op=113.229ns
+depth / hit/100000/1024/real_time_mean                12331456 ns     12544803 ns            9 items_per_second=8.16851M/s time/op=123.315ns
+depth / hit/100000/1024/real_time_median              11835687 ns     12852823 ns            9 items_per_second=8.44902M/s time/op=118.357ns
+depth / hit/100000/1024/real_time_stddev               1130829 ns      1542134 ns            9 items_per_second=726.907k/s time/op=11.3083ns
+depth / hit/100000/1024/real_time_cv                      9.17 %         12.29 %             9 items_per_second=8.90% time/op=9.17%
+depth / miss/100000/16/real_time                       2921709 ns      2783401 ns          247 items_per_second=34.2265M/s time/op=29.2171ns
+depth / miss/100000/16/real_time                       2806691 ns      2656883 ns          247 items_per_second=35.6291M/s time/op=28.0669ns
+depth / miss/100000/16/real_time                       3434429 ns      3289474 ns          247 items_per_second=29.1169M/s time/op=34.3443ns
+depth / miss/100000/16/real_time                       3343026 ns      3352733 ns          247 items_per_second=29.913M/s time/op=33.4303ns
+depth / miss/100000/16/real_time                       3738158 ns      4048583 ns          247 items_per_second=26.7511M/s time/op=37.3816ns
+depth / miss/100000/16/real_time                       3680740 ns      2846660 ns          247 items_per_second=27.1685M/s time/op=36.8074ns
+depth / miss/100000/16/real_time                       3811072 ns      3732287 ns          247 items_per_second=26.2393M/s time/op=38.1107ns
+depth / miss/100000/16/real_time                       3224226 ns      2720142 ns          247 items_per_second=31.0152M/s time/op=32.2423ns
+depth / miss/100000/16/real_time                       2892458 ns      2909919 ns          247 items_per_second=34.5727M/s time/op=28.9246ns
+depth / miss/100000/16/real_time_mean                  3316945 ns      3148898 ns            9 items_per_second=30.5147M/s time/op=33.1695ns
+depth / miss/100000/16/real_time_median                3343026 ns      2909919 ns            9 items_per_second=29.913M/s time/op=33.4303ns
+depth / miss/100000/16/real_time_stddev                 383042 ns       489776 ns            9 items_per_second=3.58136M/s time/op=3.83042ns
+depth / miss/100000/16/real_time_cv                      11.55 %         15.55 %             9 items_per_second=11.74% time/op=11.55%
+depth / miss/100000/1024/real_time                     4020575 ns      4083807 ns          176 items_per_second=24.8721M/s time/op=40.2057ns
+depth / miss/100000/1024/real_time                     4473561 ns      3995028 ns          176 items_per_second=22.3536M/s time/op=44.7356ns
+depth / miss/100000/1024/real_time                     3925589 ns      4261364 ns          176 items_per_second=25.4739M/s time/op=39.2559ns
+depth / miss/100000/1024/real_time                     4714943 ns      4438920 ns          176 items_per_second=21.2092M/s time/op=47.1494ns
+depth / miss/100000/1024/real_time                     4249381 ns      4172585 ns          176 items_per_second=23.5328M/s time/op=42.4938ns
+depth / miss/100000/1024/real_time                     4340176 ns      4616477 ns          176 items_per_second=23.0405M/s time/op=43.4018ns
+depth / miss/100000/1024/real_time                     3869261 ns      3196023 ns          176 items_per_second=25.8447M/s time/op=38.6926ns
+depth / miss/100000/1024/real_time                     3895178 ns      4350142 ns          176 items_per_second=25.6728M/s time/op=38.9518ns
+depth / miss/100000/1024/real_time                     3980353 ns      3817472 ns          176 items_per_second=25.1234M/s time/op=39.8035ns
+depth / miss/100000/1024/real_time_mean                4163224 ns      4103535 ns            9 items_per_second=24.1248M/s time/op=41.6322ns
+depth / miss/100000/1024/real_time_median              4020575 ns      4172585 ns            9 items_per_second=24.8721M/s time/op=40.2057ns
+depth / miss/100000/1024/real_time_stddev               297481 ns       415882 ns            9 items_per_second=1.65432M/s time/op=2.97481ns
+depth / miss/100000/1024/real_time_cv                     7.15 %         10.13 %             9 items_per_second=6.86% time/op=7.15%
+mixed / steady size/100000/16/real_time              124044720 ns    109375000 ns            5 items_per_second=4.0308M/s time/op=248.089ns
+mixed / steady size/100000/16/real_time              116092660 ns    103125000 ns            5 items_per_second=4.3069M/s time/op=232.185ns
+mixed / steady size/100000/16/real_time              136617940 ns    131250000 ns            5 items_per_second=3.65984M/s time/op=273.236ns
+mixed / steady size/100000/16/real_time              120113680 ns    115625000 ns            5 items_per_second=4.16272M/s time/op=240.227ns
+mixed / steady size/100000/16/real_time              113534040 ns    112500000 ns            5 items_per_second=4.40397M/s time/op=227.068ns
+mixed / steady size/100000/16/real_time              106976220 ns    106250000 ns            5 items_per_second=4.67394M/s time/op=213.952ns
+mixed / steady size/100000/16/real_time              100207860 ns     90625000 ns            5 items_per_second=4.98963M/s time/op=200.416ns
+mixed / steady size/100000/16/real_time              101996100 ns    103125000 ns            5 items_per_second=4.90215M/s time/op=203.992ns
+mixed / steady size/100000/16/real_time              101759900 ns    103125000 ns            5 items_per_second=4.91353M/s time/op=203.52ns
+mixed / steady size/100000/16/real_time_mean         113482569 ns    108333333 ns            9 items_per_second=4.44928M/s time/op=226.965ns
+mixed / steady size/100000/16/real_time_median       113534040 ns    106250000 ns            9 items_per_second=4.40397M/s time/op=227.068ns
+mixed / steady size/100000/16/real_time_stddev        12173238 ns     11158482 ns            9 items_per_second=456.322k/s time/op=24.3465ns
+mixed / steady size/100000/16/real_time_cv               10.73 %         10.30 %             9 items_per_second=10.26% time/op=10.73%
+mixed / steady size/100000/1024/real_time            141712000 ns    137500000 ns            5 items_per_second=3.52828M/s time/op=283.424ns
+mixed / steady size/100000/1024/real_time            135945480 ns    121875000 ns            5 items_per_second=3.67795M/s time/op=271.891ns
+mixed / steady size/100000/1024/real_time            135731420 ns    131250000 ns            5 items_per_second=3.68375M/s time/op=271.463ns
+mixed / steady size/100000/1024/real_time            141026100 ns    143750000 ns            5 items_per_second=3.54544M/s time/op=282.052ns
+mixed / steady size/100000/1024/real_time            137384500 ns    131250000 ns            5 items_per_second=3.63942M/s time/op=274.769ns
+mixed / steady size/100000/1024/real_time            137795280 ns    137500000 ns            5 items_per_second=3.62857M/s time/op=275.591ns
+mixed / steady size/100000/1024/real_time            133365500 ns    134375000 ns            5 items_per_second=3.7491M/s time/op=266.731ns
+mixed / steady size/100000/1024/real_time            135314360 ns    131250000 ns            5 items_per_second=3.6951M/s time/op=270.629ns
+mixed / steady size/100000/1024/real_time            137102620 ns    137500000 ns            5 items_per_second=3.6469M/s time/op=274.205ns
+mixed / steady size/100000/1024/real_time_mean       137264140 ns    134027778 ns            9 items_per_second=3.64383M/s time/op=274.528ns
+mixed / steady size/100000/1024/real_time_median     137102620 ns    134375000 ns            9 items_per_second=3.6469M/s time/op=274.205ns
+mixed / steady size/100000/1024/real_time_stddev       2677397 ns      6140534 ns            9 items_per_second=70.4976k/s time/op=5.35479ns
+mixed / steady size/100000/1024/real_time_cv              1.95 %          4.58 %             9 items_per_second=1.93% time/op=1.95%

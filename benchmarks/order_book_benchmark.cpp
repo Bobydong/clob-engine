@@ -1,61 +1,54 @@
 #include "clob.hpp"
 
+#include <benchmark/benchmark.h>
+
 #include <algorithm>
 #include <charconv>
 #include <chrono>
 #include <cstdint>
-#include <ctime>
 #include <filesystem>
-#include <fstream>
-#include <iomanip>
 #include <iostream>
 #include <numeric>
 #include <random>
-#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
 
 using namespace clob;
-using Clock = std::chrono::steady_clock;
 
 #ifndef CLOB_BENCHMARK_REPORT_DIR
 #define CLOB_BENCHMARK_REPORT_DIR "benchmarks"
 #endif
 
-// Printed after timing so lookup results remain observable.
-std::uint64_t checksum = 0;
-
+// Google Benchmark times batches; each iteration uses an independent book.
 template<class Setup, class Work>
-void measure(std::ostream& output, std::string_view name, std::size_t operations, int repeats,
-             Setup setup, Work work) {
-    std::vector<double> samples;
-    // One untimed-result warmup, then independent fixtures for each sample.
-    for (int repeat = -1; repeat < repeats; ++repeat) {
-        order_book book;
-        setup(book);
-        auto start = Clock::now();
-        std::uint64_t result = work(book);
-        auto finish = Clock::now();
-        checksum += result;
-        if (repeat >= 0) {
-            double ns = std::chrono::duration<double, std::nano>(finish - start).count();
-            samples.push_back(ns / static_cast<double>(operations));
-        }
+void measure(benchmark::State& state, std::string_view selected, std::string_view name,
+             std::size_t operations, Setup setup, Work work) {
+    if (selected != name) {
+        return;
     }
-    std::sort(samples.begin(), samples.end());
-    double median = samples[samples.size() / 2];
-    if (samples.size() % 2 == 0) {
-        median = (median + samples[samples.size() / 2 - 1]) / 2;
+    for (auto _ : state) {
+        state.PauseTiming();
+        {
+            order_book book;
+            setup(book);
+            state.ResumeTiming();
+            auto result = work(book);
+            benchmark::DoNotOptimize(result);
+            benchmark::ClobberMemory();
+            state.PauseTiming();
+        } // Destruction is excluded, just like fixture construction and setup.
+        state.ResumeTiming();
     }
-    std::size_t p95_index = samples.size() - samples.size() / 20 - 1;
-    output << std::left << std::setw(25) << name << std::right
-              << std::setw(16) << std::fixed << std::setprecision(2) << median
-              << std::setw(19) << samples[p95_index]
-              << std::setw(15) << 1000.0 / median << '\n';
+    state.SetItemsProcessed(state.iterations() * static_cast<int64_t>(operations));
+    // Invert operations/second; the console formats seconds with SI prefixes.
+    state.counters["time/op"] = benchmark::Counter(
+        static_cast<double>(operations),
+        benchmark::Counter::kIsIterationInvariantRate | benchmark::Counter::kInvert);
 }
 
-void run_suite(std::ostream& output, std::size_t count, std::size_t levels, int repeats) {
+void run_workload(benchmark::State& state, std::string_view selected,
+                  std::size_t count, std::size_t levels) {
     std::vector<Order> orders;
     std::vector<std::size_t> indices(count);
     std::mt19937 random(42);
@@ -72,44 +65,38 @@ void run_suite(std::ostream& output, std::size_t count, std::size_t levels, int 
         }
     };
 
-    output << "\nOrders: " << count << ", price range per side: " << levels
-              << ", samples: " << repeats << '\n'
-              << std::left << std::setw(25) << "Workload" << std::right
-              << std::setw(16) << "median ns/op" << std::setw(19) << "p95 batch ns/op"
-              << std::setw(15) << "M ops/sec" << '\n';
-
-    measure(output, "add / growing book", count, repeats, empty, [&](order_book& book) {
+    measure(state, selected, "add / growing book", count, empty, [&](order_book& book) {
         for (const auto& order : orders) {
             book.add_order(order);
         }
         return book.best_bid().value_or(0) + book.best_ask().value_or(0);
     });
-    measure(output, "add / new price levels", count, repeats, empty, [&](order_book& book) {
+    measure(state, selected, "add / new price levels", count, empty, [&](order_book& book) {
         for (std::size_t i = 0; i < count; ++i) {
             book.add_order({static_cast<Price>(i), i + 1, 10, Side::BUY});
         }
         return book.best_bid().value_or(0);
     });
-    measure(output, "cancel / shuffled IDs", count, repeats, populate, [&](order_book& book) {
+    measure(state, selected, "cancel / shuffled IDs", count, populate, [&](order_book& book) {
         std::uint64_t result = 0;
         for (auto i : indices) {
             result += book.cancel_order(orders[i].id);
         }
         return result;
     });
-    measure(output, "consume / partial", count, repeats, populate, [&](order_book& book) {
+    measure(state, selected, "consume / partial", count, populate, [&](order_book& book) {
         for (auto i : indices) {
             book.consume_order(orders[i].id, 1);
         }
         return book.best_order(orders.front().side)->size;
     });
-    measure(output, "consume / full", count, repeats, populate, [&](order_book& book) {
+    measure(state, selected, "consume / full", count, populate, [&](order_book& book) {
         for (auto i : indices) {
             book.consume_order(orders[i].id, 10);
         }
         return book.best_bid().has_value() + book.best_ask().has_value();
     });
-    measure(output, "best price", count, repeats, populate, [&](order_book& book) {
+    measure(state, selected, "best price", count, populate, [&](order_book& book) {
         std::uint64_t result = 0;
         for (auto i : indices) {
             auto price = orders[i].side == Side::BUY ? book.best_bid() : book.best_ask();
@@ -117,7 +104,7 @@ void run_suite(std::ostream& output, std::size_t count, std::size_t levels, int 
         }
         return result;
     });
-    measure(output, "best order", count, repeats, populate, [&](order_book& book) {
+    measure(state, selected, "best order", count, populate, [&](order_book& book) {
         std::uint64_t result = 0;
         for (auto i : indices) {
             auto order = book.best_order(orders[i].side);
@@ -125,21 +112,21 @@ void run_suite(std::ostream& output, std::size_t count, std::size_t levels, int 
         }
         return result;
     });
-    measure(output, "depth / hit", count, repeats, populate, [&](order_book& book) {
+    measure(state, selected, "depth / hit", count, populate, [&](order_book& book) {
         std::uint64_t result = 0;
         for (auto i : indices) {
             result += book.level_depth(orders[i].side, orders[i].price);
         }
         return result;
     });
-    measure(output, "depth / miss", count, repeats, populate, [&](order_book& book) {
+    measure(state, selected, "depth / miss", count, populate, [&](order_book& book) {
         std::uint64_t result = 0;
         for (auto i : indices) {
             result += book.level_depth(orders[i].side, orders[i].price + levels);
         }
         return result;
     });
-    measure(output, "mixed / steady size", count * 5, repeats, populate, [&](order_book& book) {
+    measure(state, selected, "mixed / steady size", count * 5, populate, [&](order_book& book) {
         std::uint64_t result = 0;
         for (auto i : indices) {
             const auto& order = orders[i];
@@ -162,44 +149,59 @@ bool parse_positive(std::string_view text, std::size_t& value) {
 int main(int argc, char** argv) {
     std::size_t count = 100000;
     std::size_t repeats = 9;
-    if (argc > 3 || (argc > 1 && !parse_positive(argv[1], count))
-        || (argc > 2 && !parse_positive(argv[2], repeats))
-        || count > 10000000 || repeats > 1000) {
-        std::cerr << "Usage: order_book_benchmark [orders: 1..10000000] [samples: 1..1000]\n";
-        return 1;
+    int first_flag = 1;
+    if (first_flag < argc && !std::string_view(argv[first_flag]).starts_with("--")) {
+        if (!parse_positive(argv[first_flag++], count) || count > 10000000) {
+            std::cerr << "Orders must be between 1 and 10000000.\n";
+            return 1;
+        }
     }
-    const auto started = std::chrono::system_clock::now();
-    const auto timestamp = std::chrono::system_clock::to_time_t(started);
+    if (first_flag < argc && !std::string_view(argv[first_flag]).starts_with("--")) {
+        if (!parse_positive(argv[first_flag++], repeats) || repeats > 1000) {
+            std::cerr << "Samples must be between 1 and 1000.\n";
+            return 1;
+        }
+    }
+
     const auto milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(
-        started.time_since_epoch()).count();
+        std::chrono::system_clock::now().time_since_epoch()).count();
     const auto report_path = std::filesystem::path(CLOB_BENCHMARK_REPORT_DIR)
-        / ("order_book_report_" + std::to_string(milliseconds) + ".txt");
-    std::ofstream report_file(report_path);
-    if (!report_file) {
-        std::cerr << "Cannot create benchmark report: " << report_path << '\n';
+        / ("order_book_report_" + std::to_string(milliseconds) + ".json");
+    // Defaults precede user flags so explicit Google Benchmark flags take priority.
+    std::vector<std::string> arguments{
+        argv[0], "--benchmark_repetitions=" + std::to_string(repeats),
+        "--benchmark_min_warmup_time=0.05",
+        "--benchmark_out=" + report_path.string(), "--benchmark_out_format=json"};
+    for (int i = first_flag; i < argc; ++i) {
+        arguments.emplace_back(argv[i]);
+    }
+    std::vector<char*> benchmark_argv;
+    for (auto& argument : arguments) {
+        benchmark_argv.push_back(argument.data());
+    }
+    int benchmark_argc = static_cast<int>(benchmark_argv.size());
+    benchmark_argv.push_back(nullptr);
+    benchmark::Initialize(&benchmark_argc, benchmark_argv.data());
+    if (benchmark::ReportUnrecognizedArguments(benchmark_argc, benchmark_argv.data())) {
         return 1;
     }
 
-    std::ostringstream output;
-    output << "Run started (UTC): " << std::put_time(std::gmtime(&timestamp), "%Y-%m-%d %H:%M:%S") << '\n'
-              << "Order book benchmark; fixed seed 42; one warmup per workload.\n"
-              << "Setup, input generation and book destruction excluded.\n"
-              << "Percentiles describe batch averages, not individual operation latency.\n";
-#ifdef NDEBUG
-    output << "Build: NDEBUG enabled (use Release for performance measurements).\n";
-#else
-    output << "Build: assertions enabled; use a Release build for performance measurements.\n";
-#endif
-    run_suite(output, count, 16, static_cast<int>(repeats));
-    run_suite(output, count, 1024, static_cast<int>(repeats));
-    output << "\nChecksum: " << checksum << '\n';
-    std::cout << output.str();
-    report_file << output.str();
-    report_file.close();
-    if (!report_file) {
-        std::cerr << "Failed to write benchmark report: " << report_path << '\n';
-        return 1;
+    constexpr std::string_view workloads[]{
+        "add / growing book", "add / new price levels", "cancel / shuffled IDs",
+        "consume / partial", "consume / full", "best price", "best order",
+        "depth / hit", "depth / miss", "mixed / steady size"};
+    for (auto workload : workloads) {
+        for (std::size_t levels : {16u, 1024u}) {
+            const auto name = std::string(workload) + "/" + std::to_string(count)
+                + "/" + std::to_string(levels);
+            benchmark::RegisterBenchmark(name.c_str(),
+                [workload, count, levels](benchmark::State& state) {
+                    run_workload(state, workload, count, levels);
+                })->UseRealTime()->Unit(benchmark::kNanosecond);
+        }
     }
-    std::cout << "Report saved to: " << report_path << '\n';
+    benchmark::AddCustomContext("workload", "fixed seed 42; fresh book per batch; setup/destruction excluded");
+    benchmark::AddCustomContext("timing", "Time/CPU are per batch; time/op and items_per_second are per API call");
+    benchmark::RunSpecifiedBenchmarks();
+    benchmark::Shutdown();
 }
-

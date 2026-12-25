@@ -29,10 +29,21 @@ foreach(test_target order_book_test matching_engine_test order_book_model_test)
     endif()
 endforeach()
 
-option(BUILD_BENCHMARKS "Build standalone order book benchmarks" ON)
+option(BUILD_BENCHMARKS "Build Google Benchmark order book benchmarks" ON)
 if(BUILD_BENCHMARKS)
+    find_package(benchmark 1.9.4 CONFIG QUIET)
+    if(NOT benchmark_FOUND)
+        include(FetchContent)
+        set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+        set(BENCHMARK_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+        FetchContent_Declare(googlebenchmark
+            GIT_REPOSITORY https://github.com/google/benchmark.git
+            GIT_TAG v1.9.4
+            GIT_SHALLOW TRUE)
+        FetchContent_MakeAvailable(googlebenchmark)
+    endif()
     add_executable(order_book_benchmark benchmarks/order_book_benchmark.cpp)
-    target_link_libraries(order_book_benchmark PRIVATE clob)
+    target_link_libraries(order_book_benchmark PRIVATE clob benchmark::benchmark)
     target_compile_definitions(order_book_benchmark PRIVATE
         CLOB_BENCHMARK_REPORT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/benchmarks")
 endif()

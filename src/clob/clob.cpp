@@ -70,7 +70,8 @@ bool clob::order_book::cancel_order(OrderId id) {
         if (level->second.orders.empty()) {
             bids.erase(level);
         }
-    } else {
+    } 
+    else {
         auto level = asks.find(loc->price);
         level->second.total_quantity -= loc->size;
         level->second.orders.erase(loc);
