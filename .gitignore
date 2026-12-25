@@ -2,3 +2,5 @@
 /build-release
 /benchmarks/order_book_report_*.txt
 /benchmarks/order_book_report_*.json
+/benchmarks/order_latency_report_*.txt
+/benchmarks/order_latency_report_*.json

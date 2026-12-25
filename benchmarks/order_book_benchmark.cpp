@@ -69,13 +69,16 @@ void run_workload(benchmark::State& state, std::string_view selected,
         for (const auto& order : orders) {
             book.add_order(order);
         }
-        return book.best_bid().value_or(0) + book.best_ask().value_or(0);
+        const auto* bid = book.best_order(Side::BUY);
+        const auto* ask = book.best_order(Side::SELL);
+        return (bid ? bid->price : 0) + (ask ? ask->price : 0);
     });
     measure(state, selected, "add / new price levels", count, empty, [&](order_book& book) {
         for (std::size_t i = 0; i < count; ++i) {
             book.add_order({static_cast<Price>(i), i + 1, 10, Side::BUY});
         }
-        return book.best_bid().value_or(0);
+        const auto* bid = book.best_order(Side::BUY);
+        return bid ? bid->price : 0;
     });
     measure(state, selected, "cancel / shuffled IDs", count, populate, [&](order_book& book) {
         std::uint64_t result = 0;
@@ -94,13 +97,14 @@ void run_workload(benchmark::State& state, std::string_view selected,
         for (auto i : indices) {
             book.consume_order(orders[i].id, 10);
         }
-        return book.best_bid().has_value() + book.best_ask().has_value();
+        return (book.best_order(Side::BUY) != nullptr)
+            + (book.best_order(Side::SELL) != nullptr);
     });
     measure(state, selected, "best price", count, populate, [&](order_book& book) {
         std::uint64_t result = 0;
         for (auto i : indices) {
-            auto price = orders[i].side == Side::BUY ? book.best_bid() : book.best_ask();
-            result += price.value_or(0);
+            const auto* order = book.best_order(orders[i].side);
+            result += order ? order->price : 0;
         }
         return result;
     });

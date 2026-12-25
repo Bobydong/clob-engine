@@ -24,10 +24,7 @@ void check_book(const order_book& book, const std::vector<Order>& model) {
 
         auto actual = book.best_order(side);
         assert((actual == nullptr) == (best == nullptr));
-        auto price = side == Side::BUY ? book.best_bid() : book.best_ask();
-        assert(price.has_value() == (best != nullptr));
         if (best) {
-            assert(*price == best->price);
             assert(actual->id == best->id);
             assert(actual->price == best->price);
             assert(actual->size == best->size);

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(clob_engine LANGUAGES CXX)
 
-add_library(clob src/clob/clob.cpp src/matching-engine/me.cpp)
+add_library(clob src/clob.cpp src/me.cpp)
 target_include_directories(clob PUBLIC include)
 target_compile_features(clob PUBLIC cxx_std_20)
 
@@ -20,8 +20,17 @@ add_executable(order_book_model_test tests/order_book_model_test.cpp)
 target_link_libraries(order_book_model_test PRIVATE clob)
 add_test(NAME order_book_model_test COMMAND order_book_model_test)
 
+add_executable(order_book_allocation_test tests/order_book_allocation_test.cpp)
+target_link_libraries(order_book_allocation_test PRIVATE clob)
+add_test(NAME order_book_allocation_test COMMAND order_book_allocation_test)
+
+add_executable(latency_statistics_test tests/latency_statistics_test.cpp)
+target_include_directories(latency_statistics_test PRIVATE benchmarks)
+target_compile_features(latency_statistics_test PRIVATE cxx_std_20)
+add_test(NAME latency_statistics_test COMMAND latency_statistics_test)
+
 # Tests use assert, including in Release builds.
-foreach(test_target order_book_test matching_engine_test order_book_model_test)
+foreach(test_target order_book_test matching_engine_test order_book_model_test order_book_allocation_test latency_statistics_test)
     if(MSVC)
         target_compile_options(${test_target} PRIVATE /UNDEBUG)
     else()
@@ -29,7 +38,7 @@ foreach(test_target order_book_test matching_engine_test order_book_model_test)
     endif()
 endforeach()
 
-option(BUILD_BENCHMARKS "Build Google Benchmark order book benchmarks" ON)
+option(BUILD_BENCHMARKS "Build order-book throughput and latency benchmarks" ON)
 if(BUILD_BENCHMARKS)
     find_package(benchmark 1.9.4 CONFIG QUIET)
     if(NOT benchmark_FOUND)
@@ -45,5 +54,10 @@ if(BUILD_BENCHMARKS)
     add_executable(order_book_benchmark benchmarks/order_book_benchmark.cpp)
     target_link_libraries(order_book_benchmark PRIVATE clob benchmark::benchmark)
     target_compile_definitions(order_book_benchmark PRIVATE
+        CLOB_BENCHMARK_REPORT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/benchmarks")
+
+    add_executable(order_latency_benchmark benchmarks/order_latency_benchmark.cpp)
+    target_link_libraries(order_latency_benchmark PRIVATE clob benchmark::benchmark)
+    target_compile_definitions(order_latency_benchmark PRIVATE
         CLOB_BENCHMARK_REPORT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/benchmarks")
 endif()

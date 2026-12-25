@@ -4,10 +4,10 @@
 
 namespace clob{
 
-using Price = std::int64_t; 
+using Price = std::int64_t;
 using OrderId = std::uint64_t;
 using Quantity = std::int64_t;
-using Timestamp = std::uint64_t;  // monotonic counter or nanoseconds since epoch
+using Timestamp = std::uint64_t;
 
 enum class Side {BUY, SELL};
 
@@ -28,7 +28,7 @@ struct Trade{
     OrderId maker_id;
     OrderId taker_id;
     Price price;
-    Quantity quantity; 
+    Quantity quantity;
     Timestamp timestamp;
 };
 

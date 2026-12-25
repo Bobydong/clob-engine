@@ -1,7 +1,11 @@
 #include "clob.hpp"
+#include <cassert>
 #include <iterator>
+#include <limits>
+#include <stdexcept>
 
 const clob::Order* clob::order_book::best_order(Side side) const {
+    assert(side == Side::BUY || side == Side::SELL);
     if (side == Side::BUY) {
         return bids.empty() ? nullptr : &bids.begin()->second.orders.front();
     }
@@ -9,7 +13,10 @@ const clob::Order* clob::order_book::best_order(Side side) const {
 }
 
 void clob::order_book::consume_order(OrderId id, Quantity quantity) {
-    auto order = order_map.find(id)->second;
+    auto entry = order_map.find(id);
+    assert(entry != order_map.end());
+    auto order = entry->second;
+    assert(quantity > 0 && quantity <= order->size);
     if (quantity == order->size) {
         cancel_order(id);
         return;
@@ -24,21 +31,8 @@ void clob::order_book::consume_order(OrderId id, Quantity quantity) {
     }
 }
 
-std::optional<clob::Price> clob::order_book::best_ask() const {
-    if (asks.empty()) {
-        return std::nullopt;
-    }
-    return asks.begin()->first;
-}
-
-std::optional<clob::Price> clob::order_book::best_bid() const {
-    if (bids.empty()) {
-        return std::nullopt;
-    }
-    return bids.begin()->first;
-}
-
 clob::Quantity clob::order_book::level_depth(Side side, Price price) const {
+    assert(side == Side::BUY || side == Side::SELL);
     Quantity depth = 0;
     if (side == Side::BUY){
         auto level = bids.find(price);
@@ -53,6 +47,10 @@ clob::Quantity clob::order_book::level_depth(Side side, Price price) const {
         }
     }
     return depth;
+}
+
+bool clob::order_book::contains(OrderId id) const {
+    return order_map.find(id) != order_map.end();
 }
 
 bool clob::order_book::cancel_order(OrderId id) {
@@ -84,8 +82,39 @@ bool clob::order_book::cancel_order(OrderId id) {
 }
 
 void clob::order_book::add_order(Order order) {
-    PriceLevel& level = order.side == Side::BUY ? bids[order.price] : asks[order.price];
-    level.orders.push_back(order);
-    level.total_quantity += order.size;
-    order_map.emplace(order.id, std::prev(level.orders.end()));
+    assert(order.side == Side::BUY || order.side == Side::SELL);
+    assert(order.size > 0);
+
+    // Claim the ID once; roll it back if price-level or list insertion fails.
+    auto [entry, inserted] = order_map.try_emplace(order.id);
+    if (!inserted) {
+        throw std::invalid_argument("Order ID is already active");
+    }
+    try {
+        auto insert = [&](auto& levels) {
+            auto [level, created] = levels.try_emplace(order.price);
+            try {
+                auto& value = level->second;
+                if (order.size > std::numeric_limits<Quantity>::max() - value.total_quantity) {
+                    throw std::overflow_error("Price-level quantity overflow");
+                }
+                value.orders.push_back(order);
+                entry->second = std::prev(value.orders.end());
+                value.total_quantity += order.size;
+            } catch (...) {
+                if (created) {
+                    levels.erase(level);
+                }
+                throw;
+            }
+        };
+        if (order.side == Side::BUY) {
+            insert(bids);
+        } else {
+            insert(asks);
+        }
+    } catch (...) {
+        order_map.erase(entry);
+        throw;
+    }
 }
