@@ -13,6 +13,8 @@ struct Summary {
     double p50_ns;
     double p95_ns;
     double p99_ns;
+    double p999_ns;
+    double p9999_ns;
     double max_ns;
 };
 
@@ -26,12 +28,14 @@ inline Summary summarize(std::vector<double> samples) {
         }
     }
     std::sort(samples.begin(), samples.end());
-    auto percentile = [&](std::size_t percent) {
-        const auto rank = (samples.size() / 100) * percent
-            + ((samples.size() % 100) * percent + 99) / 100;
+    auto percentile = [&](std::size_t numerator, std::size_t denominator) {
+        // Integer nearest rank avoids rounding fractional percentiles.
+        const auto rank = (samples.size() / denominator) * numerator
+            + ((samples.size() % denominator) * numerator + denominator - 1) / denominator;
         return samples[rank - 1];
     };
-    return {samples.size(), percentile(50), percentile(95), percentile(99), samples.back()};
+    return {samples.size(), percentile(50, 100), percentile(95, 100), percentile(99, 100),
+            percentile(999, 1000), percentile(9999, 10000), samples.back()};
 }
 
 }

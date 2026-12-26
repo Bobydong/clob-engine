@@ -82,3 +82,47 @@ Direct callers must supply a valid `Side` to `best_order`, `level_depth`, and `a
 | `cancel_order(id)` | Remove an order and update depth; return `false` if the ID is missing |
 
 Book insertion throws `std::invalid_argument` for duplicate active IDs and `std::overflow_error` when the price-level total would exceed `Quantity`'s maximum. These checks remain active in Release. A failed insertion leaves the book unchanged, including when allocation fails. IDs become reusable after cancellation or full consumption.
+
+## Individual-operation latency benchmarks
+
+The suite measures book insertion, cancellation, consumption, and queries, plus
+matching-engine requests that rest, cancel, or execute one or many fills. It
+reports p50, p95, p99, p99.9, p99.99, and maximum latency across 27 cases.
+
+Run from the project root after building Release:
+
+```powershell
+.\build-release\order_latency_benchmark.exe --samples=10000000 --warmup=10000 --out=benchmarks/latency-run
+```
+
+Results print to the terminal and save to `benchmarks/latency-run.txt`.
+Add `--filter=engine/` to run only engine cases and the timing baseline.
+
+### Recorded results
+
+[Full report](benchmarks/latency-run.txt), December 26, 2026: Windows Release,
+eight logical CPUs, 10 million samples per case, 10,000 discarded warmups,
+and 10,000 background orders. Values below are **microseconds**; ranges span
+the 16- and 1,024-price configurations. Matching times cover the whole request.
+
+| Operation | p99 | p99.9 | p99.99 |
+|---|---:|---:|---:|
+| Book: growing insertion | 0.2-0.4 | 12.7-15.9 | 60.3-60.9 |
+| Book: insert at existing level | 0.2-0.3 | 0.4-0.8 | 2.9-9.5 |
+| Book: insert at new level | 0.2-0.3 | 0.5 | 4.3-6.2 |
+| Book: cancel | 0.3-0.5 | 0.9-1.6 | 13.6-15.6 |
+| Book: partial consumption | 0.2-0.4 | 0.6-0.9 | 7.8-10.3 |
+| Book: full consumption | 0.2 | 0.4-0.6 | 4.0-5.0 |
+| Book: best-order query | 0.1 | 0.1 | 0.4 |
+| Book: depth hit | 0.1 | 0.1-0.2 | 0.6-1.2 |
+| Book: depth miss | 0.1 | 0.1 | 0.4-0.6 |
+| Engine: rest unmatched order | 0.2-0.3 | 0.3-0.6 | 2.5-4.1 |
+| Engine: cancel | 0.3 | 0.7 | 5.6-8.0 |
+| Engine: one fill | 0.2-0.3 | 0.4-0.5 | 3.0-3.2 |
+| Engine: 32 fills | 3.8-4.5 | 7.3-8.2 | 31.1-35.3 |
+
+Measurements use nearest-rank percentiles with warm fixtures, including timer and optimization-barrier overhead. Setup, restoration, validation, and caller destruction of returned trades are excluded, as are network and queueing delays. The growing-insertion case starts empty and reaches 10 million orders; its maximum was about 98 ms in this run.
+
+This machine's timer advances in 100 ns steps. A 0 ns sample means both timestamps fell within one tick; best-order queries match the timing baseline through p99.99. 
+
+

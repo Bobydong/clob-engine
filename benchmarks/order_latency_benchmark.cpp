@@ -42,8 +42,6 @@ struct Config {
 struct Result {
     std::string name;
     std::size_t price_range;
-    std::size_t initial_orders;
-    std::size_t trades_per_sample;
     latency::Summary latency;
 };
 
@@ -277,7 +275,7 @@ void usage(std::ostream& output) {
            << "  --fills=N       fills per many-fill request (default 32, range 2..1024)\n"
            << "  --warmup=N      discarded samples on a separate fixture (default 1000, max 1000000)\n"
            << "  --filter=TEXT   select cases containing TEXT; timing baseline always included\n"
-           << "  --out=PREFIX    report path prefix; writes PREFIX.txt and PREFIX.json\n"
+           << "  --out=PREFIX    report path prefix; writes PREFIX.txt\n"
            << "  --list          list selected cases without running or writing reports\n"
            << "  --help          display this help\n";
 }
@@ -326,7 +324,8 @@ void print_header(std::ostream& output, const Config& config, const std::string&
     output << "logical CPUs: " << std::thread::hardware_concurrency() << '\n';
     output << std::left << std::setw(36) << "Case (price range)" << std::right
            << std::setw(12) << "Samples" << std::setw(14) << "p50 ns" << std::setw(14) << "p95 ns"
-           << std::setw(14) << "p99 ns" << std::setw(14) << "max ns" << '\n';
+           << std::setw(14) << "p99 ns" << std::setw(14) << "p99.9 ns"
+           << std::setw(14) << "p99.99 ns" << std::setw(14) << "max ns" << '\n';
 }
 
 void print_row(std::ostream& output, const Result& result) {
@@ -334,40 +333,8 @@ void print_row(std::ostream& output, const Result& result) {
     const auto& value = result.latency;
     output << std::left << std::setw(36) << name << std::right << std::setw(12) << value.samples
            << std::fixed << std::setprecision(1) << std::setw(14) << value.p50_ns << std::setw(14) << value.p95_ns
-           << std::setw(14) << value.p99_ns << std::setw(14) << value.max_ns << '\n';
-}
-
-void write_json(std::ostream& output, const Config& config, const std::string& started,
-                const std::vector<Result>& results) {
-    output << std::setprecision(17)
-           << "{\n  \"started_utc\": " << std::quoted(started)
-           << ",\n  \"time_unit\": \"ns\",\n  \"percentile_method\": \"nearest_rank\","
-           << "\n  \"timing_overhead_subtracted\": false,\n  \"seed\": 42,"
-           << "\n  \"samples_per_case\": " << config.samples
-           << ",\n  \"warmup_samples_per_case\": " << config.warmup
-           << ",\n  \"book_size\": " << config.book_size << ",\n  \"many_fill_count\": " << config.fills
-           << ",\n  \"logical_cpus\": " << std::thread::hardware_concurrency()
-           << ",\n  \"clock_nominal_tick_ns\": " << 1e9 * Clock::period::num / Clock::period::den;
-#ifdef NDEBUG
-    output << ",\n  \"assertions_enabled\": false";
-#else
-    output << ",\n  \"assertions_enabled\": true";
-#endif
-    output << ",\n  \"results\": [\n";
-    for (std::size_t i = 0; i < results.size(); ++i) {
-        const auto& row = results[i];
-        const auto& value = row.latency;
-        output << "    {\"name\": " << std::quoted(row.name)
-               << ", \"price_range\": " << row.price_range
-               << ", \"initial_orders_before_first_timed_call\": " << row.initial_orders
-               << ", \"fixture_profile\": " << std::quoted(row.name == "book/add/growing"
-                    ? "growing" : row.name == "timing/baseline" ? "empty_call" : "restored_between_samples")
-               << ", \"trades_per_sample\": " << row.trades_per_sample
-               << ", \"samples\": " << value.samples << ", \"p50_ns\": " << value.p50_ns
-               << ", \"p95_ns\": " << value.p95_ns << ", \"p99_ns\": " << value.p99_ns
-               << ", \"max_ns\": " << value.max_ns << '}' << (i + 1 == results.size() ? "\n" : ",\n");
-    }
-    output << "  ]\n}\n";
+           << std::setw(14) << value.p99_ns << std::setw(14) << value.p999_ns
+           << std::setw(14) << value.p9999_ns << std::setw(14) << value.max_ns << '\n';
 }
 
 } // namespace
@@ -412,22 +379,19 @@ int main(int argc, char** argv) {
         }
 
         std::ofstream text_file;
-        std::ofstream json_file;
         if (!config.list) {
             if (!config.output.parent_path().empty()) {
                 std::filesystem::create_directories(config.output.parent_path());
             }
             text_file.open(config.output.string() + ".txt");
-            json_file.open(config.output.string() + ".json");
-            if (!text_file || !json_file) {
-                throw std::runtime_error("Cannot open latency report files");
+            if (!text_file) {
+                throw std::runtime_error("Cannot open latency text report");
             }
             print_header(std::cout, config, date.str());
         }
 
         std::vector<Result> results;
-        auto run = [&](std::string name, std::size_t levels, std::size_t initial_orders,
-                       std::size_t trades, auto workload) {
+        auto run = [&](std::string name, std::size_t levels, auto workload) {
             if (config.list) {
                 std::cout << name << (levels ? "/" + std::to_string(levels) : "") << '\n';
                 return;
@@ -435,11 +399,11 @@ int main(int argc, char** argv) {
             std::vector<double> samples(config.samples);
             if (config.warmup) workload(config.warmup, static_cast<std::vector<double>*>(nullptr));
             workload(config.samples, &samples);
-            results.push_back({std::move(name), levels, initial_orders, trades, latency::summarize(std::move(samples))});
+            results.push_back({std::move(name), levels, latency::summarize(std::move(samples))});
             print_row(std::cout, results.back());
             std::cout.flush();
         };
-        run("timing/baseline", 0, 0, 0, [](std::size_t count, std::vector<double>* samples) {
+        run("timing/baseline", 0, [](std::size_t count, std::vector<double>* samples) {
             for (std::size_t i = 0; i < count; ++i) {
                 record(samples, i, [] { return std::uint64_t{0}; }, [](auto) {});
             }
@@ -447,27 +411,23 @@ int main(int argc, char** argv) {
         for (const auto& item : book_cases) {
             if (!selected(item.name)) continue;
             for (std::size_t levels : {16u, 1024u}) {
-                run(item.name, levels, item.workload == BookCase::Growing ? 0 : config.book_size, 0,
+                run(item.name, levels,
                     [&](auto count, auto* samples) { run_book(config, item.workload, levels, count, samples); });
             }
         }
         for (const auto& [name, workload] : engine_cases) {
             if (!selected(name)) continue;
             for (std::size_t levels : {16u, 1024u}) {
-                const auto fills = workload == EngineCase::ManyFills ? config.fills
-                    : workload == EngineCase::OneFill ? 1 : 0;
-                run(name, levels, config.book_size + fills, fills,
+                run(name, levels,
                     [&](auto count, auto* samples) { run_engine(config, workload, levels, count, samples); });
             }
         }
         if (!config.list) {
             print_header(text_file, config, date.str());
             for (const auto& row : results) print_row(text_file, row);
-            write_json(json_file, config, date.str(), results);
             text_file.close();
-            json_file.close();
-            if (!text_file || !json_file) throw std::runtime_error("Failed to write latency reports");
-            std::cout << "Reports saved: " << config.output.string() << ".txt and .json\n";
+            if (!text_file) throw std::runtime_error("Failed to write latency text report");
+            std::cout << "Report saved: " << config.output.string() << ".txt\n";
         }
         return 0;
     } catch (const std::exception& error) {
